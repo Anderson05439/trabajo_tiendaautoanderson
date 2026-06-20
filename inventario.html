@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - La Cacha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
+    <style>
+        .inventory-header {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0891b2;
+            box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .inventory-table thead {
+            background: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .inventory-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .inventory-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .inventory-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .product-cell {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .stock-low {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stock-out {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stock-ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.5rem 0.75rem;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .action-btn:hover {
+            background: #0891b2;
+            color: white;
+            border-color: #0891b2;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-box-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0891b2;
+        }
+
+        .stat-box-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">
+            <i class="fas fa-store"></i> LA CACHA
+        </a>
+        <div class="navbar-menu">
+            <a href="dashboard.html" style="text-decoration: none; color: inherit;">Dashboard</a>
+            <a href="pos.html" style="text-decoration: none; color: inherit;">POS</a>
+            <a href="reportes.html" style="text-decoration: none; color: inherit;">Reportes</a>
+            <button onclick="logout()" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="inventory-header">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Gestión de Inventario</h1>
+            <p style="opacity: 0.9;">Monitorea stock, actualiza cantidades y controla tu almacén</p>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container">
+        <!-- Stats -->
+        <div class="quick-stats">
+            <div class="stat-box">
+                <div style="font-size: 1.5rem; color: #0891b2; margin-bottom: 0.5rem;">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-box-value" id="stat-total-products">0</div>
+                <div class="stat-box-label">Productos Totales</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size: 1.5rem; color: #059669; margin-bottom: 0.5rem;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-box-value" id="stat-in-stock">0</div>
+                <div class="stat-box-label">En Stock</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size: 1.5rem; color: #f59e0b; margin-bottom: 0.5rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-box-value" id="stat-low-stock">0</div>
+                <div class="stat-box-label">Stock Bajo</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size: 1.5rem; color: #ef4444; margin-bottom: 0.5rem;">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <div class="stat-box-value" id="stat-out-of-stock">0</div>
+                <div class="stat-box-label">Agotados</div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input id="search" type="text" placeholder="Buscar producto..." onkeyup="filterInventory()">
+            </div>
+            <button onclick="addNewProduct()" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Producto
+            </button>
+            <button onclick="exportInventory()" class="btn" style="background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db;">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div style="background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #9ca3af;">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Product Modal -->
+    <div id="newProductModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fas fa-plus-circle" style="color: #0891b2;"></i> Nuevo Producto
+            </h3>
+            <div class="form-group">
+                <label class="form-label">Nombre del Producto</label>
+                <input id="newProductName" type="text" class="form-control">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Precio</label>
+                    <input id="newProductPrice" type="number" min="0" class="form-control" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Stock Inicial</label>
+                    <input id="newProductStock" type="number" min="0" class="form-control" placeholder="0">
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                <button onclick="saveNewProduct()" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> Guardar Producto
+                </button>
+                <button onclick="closeModal('newProductModal')" class="btn btn-block" style="background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Update Modal -->
+    <div id="updateStockModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+                <i class="fas fa-edit" style="color: #0891b2;"></i> Actualizar Stock
+            </h3>
+            <p id="updateProductName" style="color: #6b7280; margin-bottom: 1.5rem;"></p>
+            <div class="form-group">
+                <label class="form-label">Nueva Cantidad</label>
+                <input id="updateStockInput" type="number" min="0" class="form-control">
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                <button onclick="confirmStockUpdate()" class="btn btn-primary btn-block">Confirmar</button>
+                <button onclick="closeModal('updateStockModal')" class="btn btn-block" style="background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/utils.js"></script>
+    <script>
+        // Verificar sesión
+        checkSession();
+
+        let inventory = StorageManager.get('inventory', [
+            {id:1, name:"Gaseosa Postobón 1.5L", price:4500, stock:45},
+            {id:2, name:"Arroz Diana 1kg", price:3800, stock:120},
+            {id:3, name:"Huevos x30", price:12500, stock:18},
+            {id:4, name:"Leche Alquería 1L", price:3200, stock:67},
+            {id:5, name:"Pan Bimbo", price:4500, stock:85},
+            {id:6, name:"Aceite 500ml", price:6800, stock:32},
+            {id:7, name:"Azúcar 1kg", price:2800, stock:58},
+            {id:8, name:"Papas Fritas", price:2200, stock:0},
+            {id:9, name:"Jabón de Lavar", price:3500, stock:14},
+            {id:10, name:"Detergente Ariel", price:8900, stock:22}
+        ]);
+
+        let selectedProductId = null;
+
+        function updateStats() {
+            const total = inventory.length;
+            const inStock = inventory.filter(p => p.stock > 10).length;
+            const lowStock = inventory.filter(p => p.stock > 0 && p.stock <= 10).length;
+            const outOfStock = inventory.filter(p => p.stock === 0).length;
+
+            document.getElementById('stat-total-products').textContent = total;
+            document.getElementById('stat-in-stock').textContent = inStock;
+            document.getElementById('stat-low-stock').textContent = lowStock;
+            document.getElementById('stat-out-of-stock').textContent = outOfStock;
+        }
+
+        function getStockStatus(stock) {
+            if (stock === 0) return { badge: 'Agotado', class: 'stock-out' };
+            if (stock <= 10) return { badge: 'Stock Bajo', class: 'stock-low' };
+            return { badge: 'En Stock', class: 'stock-ok' };
+        }
+
+        function renderInventory(filtered = inventory) {
+            const tbody = document.getElementById('inventory-table');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #9ca3af;">No hay productos para mostrar</td></tr>';
+                return;
+            }
+
+            filtered.forEach(product => {
+                const status = getStockStatus(product.stock);
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="product-cell">${product.name}</td>
+                    <td>${formatCurrency(product.price)}</td>
+                    <td style="font-weight: 600; color: #059669;">${product.stock} unidades</td>
+                    <td><span class="${status.class}">${status.badge}</span></td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="action-btn" onclick="openUpdateStockModal(${product.id})">
+                                <i class="fas fa-edit"></i> Actualizar
+                            </button>
+                            <button class="action-btn" onclick="deleteProduct(${product.id})" style="color: #ef4444; border-color: #fed7d7;">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </td>
+                `;
+            });
+        }
+
+        function filterInventory() {
+            const term = document.getElementById('search').value.toLowerCase();
+            const filtered = inventory.filter(p => p.name.toLowerCase().includes(term));
+            renderInventory(filtered);
+        }
+
+        function addNewProduct() {
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductPrice').value = '';
+            document.getElementById('newProductStock').value = '';
+            openModal('newProductModal');
+        }
+
+        function saveNewProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const price = parseFloat(document.getElementById('newProductPrice').value) || 0;
+            const stock = parseInt(document.getElementById('newProductStock').value) || 0;
+
+            if (!name) {
+                Notify.error('Ingresa el nombre del producto');
+                return;
+            }
+            if (price <= 0) {
+                Notify.error('Ingresa un precio válido');
+                return;
+            }
+
+            const newProduct = {
+                id: inventory.length > 0 ? Math.max(...inventory.map(p => p.id)) + 1 : 1,
+                name,
+                price,
+                stock
+            };
+
+            inventory.push(newProduct);
+            StorageManager.set('inventory', inventory);
+            closeModal('newProductModal');
+            renderInventory();
+            updateStats();
+            Notify.success(`Producto "${name}" agregado correctamente`);
+        }
+
+        function openUpdateStockModal(productId) {
+            const product = inventory.find(p => p.id === productId);
+            if (!product) {
+                Notify.error('Producto no encontrado');
+                return;
+            }
+            selectedProductId = productId;
+            document.getElementById('updateProductName').textContent = product.name;
+            document.getElementById('updateStockInput').value = product.stock;
+            openModal('updateStockModal');
+        }
+
+        function confirmStockUpdate() {
+            if (!selectedProductId) return;
+            const newStock = parseInt(document.getElementById('updateStockInput').value) || 0;
+            const product = inventory.find(p => p.id === selectedProductId);
+
+            if (!product) {
+                Notify.error('Producto no encontrado');
+                return;
+            }
+
+            product.stock = Math.max(0, newStock);
+            StorageManager.set('inventory', inventory);
+            closeModal('updateStockModal');
+            renderInventory();
+            updateStats();
+            Notify.success(`Stock actualizado para ${product.name}`);
+        }
+
+        function deleteProduct(productId) {
+            const product = inventory.find(p => p.id === productId);
+            if (!product) return;
+
+            if (confirm(`¿Estás seguro de que deseas eliminar "${product.name}"?`)) {
+                inventory = inventory.filter(p => p.id !== productId);
+                StorageManager.set('inventory', inventory);
+                renderInventory();
+                updateStats();
+                Notify.success('Producto eliminado correctamente');
+            }
+        }
+
+        function exportInventory() {
+            const data = inventory.map(p => ({
+                'Nombre': p.name,
+                'Precio': p.price,
+                'Stock': p.stock
+            }));
+            exportToCSV(data, `inventario-${new Date().toLocaleDateString('es-CO').replace(/\//g, '-')}.csv`);
+        }
+
+        // Inicializar
+        updateStats();
+        renderInventory();
+    </script>
+</body>
+</html>

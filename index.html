@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Cacha - Tienda de Barrio Automatizada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .hero-bg { background: linear-gradient(135deg, #166534 0%, #4ade80 100%); }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+        .nav-link { transition: all 0.2s; }
+        .nav-link:hover { color: #4ade80 !important; transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-emerald-700 text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-store text-3xl"></i>
+                <div>
+                    <span class="font-bold text-2xl tracking-tight">LA CACHA</span>
+                    <p class="text-xs text-emerald-200 -mt-1">Miscelánea & Tienda</p>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a href="index.html" class="nav-link active">Inicio</a>
+                <a href="productos.html" class="nav-link">Productos</a>
+                <a href="pos.html" class="nav-link">POS</a>
+                <a href="inventario.html" class="nav-link">Inventario</a>
+                <a href="reportes.html" class="nav-link">Reportes</a>
+                <a href="login.html" class="nav-link bg-white text-emerald-700 px-5 py-2 rounded-full font-semibold hover:bg-emerald-100">Iniciar Sesión</a>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-bg text-white py-24">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <div class="inline-flex items-center bg-white/20 backdrop-blur-md px-4 py-2 rounded-full mb-6 text-sm">
+                    <span class="bg-emerald-400 text-white text-xs px-2.5 py-1 rounded-full mr-2">NUEVO</span>
+                    Sistema de Automatización SENA
+                </div>
+                <h1 class="text-6xl font-bold leading-tight mb-6">Tu Tienda de Barrio,<br>Ahora Digital</h1>
+                <p class="text-xl text-emerald-100 mb-8">Automatiza ventas, inventario y entregas con La Cacha.</p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="pos.html" class="bg-white text-emerald-700 font-semibold px-8 py-4 rounded-2xl flex items-center gap-3 hover:bg-emerald-100 transition-all">
+                        <i class="fas fa-cash-register"></i> Probar POS
+                    </a>
+                    <button onclick="showDeliveryModal()" class="border-2 border-white font-semibold px-8 py-4 rounded-2xl flex items-center gap-3 hover:bg-white/10 transition-all">
+                        <i class="fas fa-motorcycle"></i> Servicio a Domicilio (Demo)
+                    </button>
+                </div>
+            </div>
+            <div class="hidden md:block">
+                <img src="https://picsum.photos/id/1060/600/500" class="rounded-3xl shadow-2xl" alt="Tienda La Cacha">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-semibold text-gray-900">Funcionalidades Modernas</h2>
+                <p class="text-gray-600 mt-3">Todo lo que necesitas para gestionar tu negocio</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Cards here -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>Proyecto Final - Automatización de Tienda • SENA • 2026</p>
+        </div>
+    </footer>
+
+    <!-- Delivery Modal -->
+    <div id="deliveryModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-semibold mb-6">Servicio a Domicilio</h3>
+            <p class="text-gray-600 mb-6">¡Demo! Ingresa tu dirección y simula un pedido.</p>
+            <input type="text" id="address" class="w-full border border-gray-300 rounded-2xl px-5 py-4 mb-4" placeholder="Dirección de entrega">
+            <button onclick="simulateDelivery()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-medium">Pedir Ahora (Demo)</button>
+            <button onclick="hideDeliveryModal()" class="mt-3 w-full text-gray-500">Cerrar</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleMobileMenu() { alert('Menú móvil (demo)'); }
+        function showDeliveryModal() { document.getElementById('deliveryModal').classList.remove('hidden'); }
+        function hideDeliveryModal() { document.getElementById('deliveryModal').classList.add('hidden'); }
+        function simulateDelivery() {
+            const addr = document.getElementById('address').value || "Calle 123";
+            alert(`✅ Pedido a domicilio simulado para: ${addr}\n¡Llegará en 25 minutos! (Demo)`);
+            hideDeliveryModal();
+        }
+        // Tailwind script already included
+    </script>
+</body>
+</html>

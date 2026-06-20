@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - La Cacha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-emerald-700 text-white sticky top-0 z-50 shadow">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-3 font-bold text-2xl"><i class="fas fa-store"></i> LA CACHA</a>
+            <a href="login.html" class="bg-white text-emerald-700 px-6 py-2 rounded-2xl font-medium">Admin</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="flex justify-between items-end mb-10">
+            <h1 class="text-5xl font-bold text-gray-900">Catálogo de Productos</h1>
+            <div class="text-emerald-600 font-medium">+120 productos disponibles</div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="products-grid"></div>
+    </div>
+
+    <script>
+        const products = [
+            {name: "Gaseosa Postobón 1.5L", price: 4500, cat: "Bebidas"},
+            {name: "Arroz Diana 1kg", price: 3800, cat: "Abarrotes"},
+            {name: "Huevos Kikes x30", price: 12500, cat: "Lácteos"},
+            {name: "Leche Alquería 1L", price: 3200, cat: "Lácteos"},
+            {name: "Pan Tajado Bimbo", price: 4500, cat: "Panadería"},
+            {name: "Aceite Girasol 500ml", price: 6800, cat: "Abarrotes"},
+            {name: "Azúcar Blanca 1kg", price: 2800, cat: "Abarrotes"},
+            {name: "Café Instantáneo 50g", price: 4200, cat: "Desayuno"},
+            {name: "Papas Fritas Margarita", price: 2200, cat: "Snacks"},
+            {name: "Jabón de Lavar 400g", price: 3500, cat: "Limpieza"},
+            {name: "Detergente Ariel 1kg", price: 8900, cat: "Limpieza"},
+            {name: "Cigarrillos Marlboro", price: 8500, cat: "Varios"}
+
+        
+        ];
+
+        const grid = document.getElementById('products-grid');
+        products.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'bg-white rounded-3xl p-6 card-hover shadow';
+            div.innerHTML = `
+                <div class="h-40 bg-gray-100 rounded-2xl mb-4 flex items-center justify-center text-6xl">
+                    🛒
+                </div>
+                <div class="font-semibold text-lg">${p.name}</div>
+                <div class="text-emerald-600 font-medium">$${p.price.toLocaleString()}</div>
+                <div class="text-xs text-gray-500 mt-1">${p.cat}</div>
+                <button onclick="addToCartDemo('${p.name}')" class="mt-4 w-full bg-emerald-600 text-white py-3 rounded-2xl text-sm font-medium">Agregar al POS</button>
+            `;
+            grid.appendChild(div);
+        });
+
+        function addToCartDemo(name) {
+            alert(`✅ ${name} agregado al carrito (simulación)`);
+        }
+    </script>
+</body>
+</html>

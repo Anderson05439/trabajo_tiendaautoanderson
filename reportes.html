@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - La Cacha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .reports-header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-card {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-box {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .report-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 1rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #f3f4f6;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #059669;
+            color: white;
+            border-color: #059669;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">
+            <i class="fas fa-store"></i> LA CACHA
+        </a>
+        <div class="navbar-menu">
+            <a href="dashboard.html" style="text-decoration: none; color: inherit;">Dashboard</a>
+            <a href="pos.html" style="text-decoration: none; color: inherit;">POS</a>
+            <a href="inventario.html" style="text-decoration: none; color: inherit;">Inventario</a>
+            <button onclick="logout()" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="reports-header">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Reportes y Análisis</h1>
+            <p style="opacity: 0.9;">Visualiza datos detallados, exporta reportes y toma decisiones informadas</p>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container">
+        <!-- Filters -->
+        <div class="filters-row">
+            <div class="filter-card">
+                <label class="form-label" style="margin: 0;">Fecha Inicial:</label>
+                <input id="dateFrom" type="date" class="form-control" style="flex: 1;">
+            </div>
+            <div class="filter-card">
+                <label class="form-label" style="margin: 0;">Fecha Final:</label>
+                <input id="dateTo" type="date" class="form-control" style="flex: 1;">
+            </div>
+            <div class="filter-card">
+                <button onclick="filterReports()" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <button onclick="resetFilters()" class="btn" style="background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db;">
+                    <i class="fas fa-redo"></i> Limpiar
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="report-grid" style="margin-bottom: 3rem;">
+            <div class="stat-card">
+                <div style="font-size: 2rem; color: #059669; margin-bottom: 1rem;"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-value" id="stat-total-sales">$0</div>
+                <div class="stat-label">Total de Ventas</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 2rem; color: #0891b2; margin-bottom: 1rem;"><i class="fas fa-receipt"></i></div>
+                <div class="stat-value" id="stat-transactions">0</div>
+                <div class="stat-label">Total de Transacciones</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 2rem; color: #f59e0b; margin-bottom: 1rem;"><i class="fas fa-boxes"></i></div>
+                <div class="stat-value" id="stat-items-sold">0</div>
+                <div class="stat-label">Productos Vendidos</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 2rem; color: #8b5cf6; margin-bottom: 1rem;"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-value" id="stat-avg-sale">$0</div>
+                <div class="stat-label">Ticket Promedio</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="report-grid">
+            <div class="report-box">
+                <div class="report-title">
+                    <i class="fas fa-chart-bar" style="color: #059669;"></i>
+                    Ventas Diarias
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartDaily"></canvas>
+                </div>
+            </div>
+
+            <div class="report-box">
+                <div class="report-title">
+                    <i class="fas fa-chart-pie" style="color: #0891b2;"></i>
+                    Productos Más Vendidos
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartProducts"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Table -->
+        <div class="report-box">
+            <div class="report-title">
+                <i class="fas fa-list" style="color: #059669;"></i>
+                Detalle de Transacciones
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Usuario</th>
+                            <th>Productos</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-table">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #9ca3af;">No hay datos para mostrar</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="export-buttons">
+                <button onclick="exportPDF()" class="export-btn">
+                    <i class="fas fa-file-pdf"></i> Descargar PDF
+                </button>
+                <button onclick="exportCSV()" class="export-btn">
+                    <i class="fas fa-file-csv"></i> Descargar CSV
+                </button>
+                <button onclick="sendEmailReport()" class="export-btn">
+                    <i class="fas fa-envelope"></i> Enviar por Correo
+                </button>
+                <button onclick="printReport()" class="export-btn">
+                    <i class="fas fa-print"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/utils.js"></script>
+    <script>
+        // Verificar sesión
+        checkSession();
+
+        // Datos
+        const salesLog = StorageManager.get('salesLog', []);
+        let filteredSales = [...salesLog];
+
+        // Inicializar fechas
+        const today = new Date();
+        document.getElementById('dateTo').valueAsDate = today;
+        const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+        document.getElementById('dateFrom').valueAsDate = weekAgo;
+
+        function filterReports() {
+            const dateFrom = new Date(document.getElementById('dateFrom').value);
+            const dateTo = new Date(document.getElementById('dateTo').value);
+            dateTo.setHours(23, 59, 59, 999);
+
+            filteredSales = salesLog.filter(sale => {
+                const saleDate = new Date(sale.date.split('/').reverse().join('-'));
+                return saleDate >= dateFrom && saleDate <= dateTo;
+            });
+
+            updateReports();
+            Notify.success('Reporte filtrado correctamente');
+        }
+
+        function resetFilters() {
+            const today = new Date();
+            document.getElementById('dateTo').valueAsDate = today;
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            document.getElementById('dateFrom').valueAsDate = weekAgo;
+            filteredSales = [...salesLog];
+            updateReports();
+        }
+
+        function updateReports() {
+            updateStats();
+            updateCharts();
+            updateTable();
+        }
+
+        function updateStats() {
+            const totalSales = filteredSales.reduce((sum, s) => sum + s.total, 0);
+            const totalItems = filteredSales.reduce((sum, s) => sum + s.items.reduce((i, item) => i + item.quantity, 0), 0);
+            const avgSale = filteredSales.length > 0 ? totalSales / filteredSales.length : 0;
+
+            document.getElementById('stat-total-sales').textContent = formatCurrency(totalSales);
+            document.getElementById('stat-transactions').textContent = filteredSales.length;
+            document.getElementById('stat-items-sold').textContent = totalItems;
+            document.getElementById('stat-avg-sale').textContent = formatCurrency(avgSale);
+        }
+
+        function updateCharts() {
+            // Chart 1: Ventas diarias
+            const salesByDate = {};
+            filteredSales.forEach(sale => {
+                salesByDate[sale.date] = (salesByDate[sale.date] || 0) + sale.total;
+            });
+
+            const dates = Object.keys(salesByDate).sort();
+            const amounts = dates.map(d => salesByDate[d]);
+
+            const ctx1 = document.getElementById('chartDaily')?.getContext('2d');
+            if (ctx1) {
+                if (window.chartDaily) window.chartDaily.destroy();
+                window.chartDaily = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: 'Ventas por Día',
+                            data: amounts,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            // Chart 2: Productos más vendidos
+            const productSales = {};
+            filteredSales.forEach(sale => {
+                sale.items.forEach(item => {
+                    productSales[item.name] = (productSales[item.name] || 0) + item.quantity;
+                });
+            });
+
+            const topProducts = Object.entries(productSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            const ctx2 = document.getElementById('chartProducts')?.getContext('2d');
+            if (ctx2) {
+                if (window.chartProducts) window.chartProducts.destroy();
+                window.chartProducts = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: topProducts.map(p => p[0]),
+                        datasets: [{
+                            data: topProducts.map(p => p[1]),
+                            backgroundColor: [
+                                '#059669', '#0891b2', '#f59e0b', '#ef4444',
+                                '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6',
+                                '#6366f1', '#d97706'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('sales-table');
+            tbody.innerHTML = '';
+
+            if (filteredSales.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #9ca3af;">No hay datos para mostrar</td></tr>';
+                return;
+            }
+
+            filteredSales.slice().reverse().forEach(sale => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${sale.date}</td>
+                    <td>${sale.time}</td>
+                    <td>${sale.user}</td>
+                    <td>${sale.items.length} items</td>
+                    <td style="color: #059669; font-weight: 600;">${formatCurrency(sale.total)}</td>
+                `;
+            });
+        }
+
+        function exportPDF() {
+            if (filteredSales.length === 0) {
+                Notify.warning('No hay datos para exportar');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const pageWidth = doc.internal.pageSize.getWidth();
+
+            // Título
+            doc.setFontSize(18);
+            doc.text('REPORTE DE VENTAS - LA CACHA', pageWidth / 2, 20, { align: 'center' });
+
+            // Fecha del reporte
+            doc.setFontSize(10);
+            doc.text(`Período: ${document.getElementById('dateFrom').value} a ${document.getElementById('dateTo').value}`, pageWidth / 2, 30, { align: 'center' });
+
+            // Estadísticas
+            const totalSales = filteredSales.reduce((s, t) => s + t.total, 0);
+            const stats = [
+                `Total Ventas: ${formatCurrency(totalSales)}`,
+                `Transacciones: ${filteredSales.length}`,
+                `Ticket Promedio: ${formatCurrency(totalSales / filteredSales.length)}`
+            ];
+
+            doc.setY(40);
+            stats.forEach(stat => {
+                doc.text(stat, 20);
+                doc.setY(doc.getY() + 7);
+            });
+
+            // Tabla
+            const tableData = filteredSales.map(sale => [
+                sale.date,
+                sale.time,
+                sale.user,
+                sale.items.length,
+                formatCurrency(sale.total)
+            ]);
+
+            doc.autoTable({
+                head: [['Fecha', 'Hora', 'Usuario', 'Items', 'Total']],
+                body: tableData,
+                startY: doc.getY() + 10,
+                margin: 20,
+                styles: { fontSize: 9 }
+            });
+
+            doc.save(`reporte-ventas-${new Date().toLocaleDateString('es-CO').replace(/\//g, '-')}.pdf`);
+            Notify.success('PDF descargado exitosamente');
+        }
+
+        function exportCSV() {
+            if (filteredSales.length === 0) {
+                Notify.warning('No hay datos para exportar');
+                return;
+            }
+
+            const data = filteredSales.map(sale => ({
+                'Fecha': sale.date,
+                'Hora': sale.time,
+                'Usuario': sale.user,
+                'Productos': sale.items.length,
+                'Total': sale.total
+            }));
+
+            exportToCSV(data, `reporte-ventas-${new Date().toLocaleDateString('es-CO').replace(/\//g, '-')}.csv`);
+        }
+
+        function sendEmailReport() {
+            if (filteredSales.length === 0) {
+                Notify.warning('No hay datos para enviar');
+                return;
+            }
+
+            // Pedir el email
+            const email = prompt('Ingresa el correo donde quieres recibir el reporte:', 'admin@lacacha.com');
+            if (!email) return;
+
+            if (!isValidEmail(email)) {
+                Notify.error('Correo inválido');
+                return;
+            }
+
+            // Mostrar cargando
+            showLoading(true);
+            Notify.info('Generando y enviando reporte...');
+
+            try {
+                // Generar el PDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.getWidth();
+
+                // Título
+                doc.setFontSize(18);
+                doc.text('REPORTE DE VENTAS - LA CACHA', pageWidth / 2, 20, { align: 'center' });
+
+                // Fecha del reporte
+                doc.setFontSize(10);
+                doc.text(`Período: ${document.getElementById('dateFrom').value} a ${document.getElementById('dateTo').value}`, pageWidth / 2, 30, { align: 'center' });
+
+                // Estadísticas
+                const totalSales = filteredSales.reduce((s, t) => s + t.total, 0);
+                const stats = [
+                    `Total Ventas: ${formatCurrency(totalSales)}`,
+                    `Transacciones: ${filteredSales.length}`,
+                    `Ticket Promedio: ${formatCurrency(totalSales / filteredSales.length)}`
+                ];
+
+                doc.setY(40);
+                stats.forEach(stat => {
+                    doc.text(stat, 20);
+                    doc.setY(doc.getY() + 7);
+                });
+
+                // Tabla
+                const tableData = filteredSales.map(sale => [
+                    sale.date,
+                    sale.time,
+                    sale.user,
+                    sale.items.length,
+                    formatCurrency(sale.total)
+                ]);
+
+                doc.autoTable({
+                    head: [['Fecha', 'Hora', 'Usuario', 'Items', 'Total']],
+                    body: tableData,
+                    startY: doc.getY() + 10,
+                    margin: 20,
+                    styles: { fontSize: 9 }
+                });
+
+                // Convertir PDF a base64
+                const pdfBase64 = doc.output('dataurlstring').split('data:application/pdf;base64,')[1];
+                const reportDate = new Date().toLocaleDateString('es-CO');
+                const totalSalesFormatted = formatCurrency(totalSales);
+
+                // Enviar al servidor
+                fetch('http://localhost:3000/api/send-report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        recipientEmail: email,
+                        pdfBase64: pdfBase64,
+                        pdfFilename: `reporte-ventas-${reportDate.replace(/\//g, '-')}.pdf`,
+                        reportDate: reportDate,
+                        totalSales: totalSalesFormatted,
+                        transactions: filteredSales.length
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.success) {
+                        Notify.success(`✅ Reporte enviado a ${email}`);
+                    } else {
+                        Notify.error(`Error: ${data.error || 'No se pudo enviar el reporte'}`);
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    console.error('Error:', error);
+                    Notify.error('Error de conexión: ¿Está el servidor corriendo en puerto 3000?');
+                });
+
+            } catch (error) {
+                showLoading(false);
+                console.error('Error generando PDF:', error);
+                Notify.error('Error al generar el PDF');
+            }
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Inicializar
+        updateReports();
+        setInterval(updateReports, 30000);
+    </script>
+</body>
+</html>
